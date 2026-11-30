@@ -1,0 +1,87 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- WPF is only needed for BitmapImage (ribbon icon) -->
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <Platforms>x64</Platforms>
+    <RootNamespace>CadToRvt</RootNamespace>
+    <AssemblyName>CadToRvt</AssemblyName>
+    <Version>1.0.0</Version>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- Only the single source file below is compiled (any leftover src\ folder is ignored) -->
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="CadToRvt.cs" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <RevitDir Condition="'$(RevitDir)' == ''">$(ProgramFiles)\Autodesk\Revit 2026</RevitDir>
+    <!-- OFF by default. Installs into your own AppData only on request: dotnet build -p:DeployToRevit=true -->
+    <DeployToRevit Condition="'$(DeployToRevit)' == ''">false</DeployToRevit>
+    <AddinsDir>$(AppData)\Autodesk\Revit\Addins\2026</AddinsDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="RevitAPI">
+      <HintPath>$(RevitDir)\RevitAPI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="RevitAPIUI">
+      <HintPath>$(RevitDir)\RevitAPIUI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!--
+    Logo: put cadtorvt.png next to this .csproj (or in a Resources folder). It is copied next to CadToRvt.dll
+    under the name cadtorvt.png. A file called icon.png is also accepted and renamed.
+  -->
+  <ItemGroup>
+    <None Include="cadtorvt.png" Link="cadtorvt.png" CopyToOutputDirectory="PreserveNewest" Condition="Exists('cadtorvt.png')" />
+    <None Include="Resources\cadtorvt.png" Link="cadtorvt.png" CopyToOutputDirectory="PreserveNewest" Condition="!Exists('cadtorvt.png') And Exists('Resources\cadtorvt.png')" />
+    <None Include="icon.png" Link="cadtorvt.png" CopyToOutputDirectory="PreserveNewest" Condition="!Exists('cadtorvt.png') And !Exists('Resources\cadtorvt.png') And Exists('icon.png')" />
+    <None Include="Resources\icon.png" Link="cadtorvt.png" CopyToOutputDirectory="PreserveNewest" Condition="!Exists('cadtorvt.png') And !Exists('Resources\cadtorvt.png') And !Exists('icon.png') And Exists('Resources\icon.png')" />
+  </ItemGroup>
+
+  <!--
+    Release build creates a ready-to-distribute folder:  dist\
+        dist\CadToRvt.addin
+        dist\CadToRvt\CadToRvt.dll
+        dist\CadToRvt\cadtorvt.png
+    Install anywhere by copying the CONTENTS of dist\ into
+    %AppData%\Autodesk\Revit\Addins\2026   (or C:\ProgramData\Autodesk\Revit\Addins\2026 for all users).
+  -->
+  <Target Name="PackageDist" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <ItemGroup>
+      <DistFile Include="$(OutDir)CadToRvt.dll" />
+      <DistFile Include="$(OutDir)cadtorvt.png" Condition="Exists('$(OutDir)cadtorvt.png')" />
+    </ItemGroup>
+    <RemoveDir Directories="$(MSBuildProjectDirectory)\dist" />
+    <Copy SourceFiles="@(DistFile)" DestinationFolder="$(MSBuildProjectDirectory)\dist\CadToRvt" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\CadToRvt.addin" DestinationFolder="$(MSBuildProjectDirectory)\dist" />
+    <Message Importance="high" Text="Distributable folder: $(MSBuildProjectDirectory)\dist" />
+  </Target>
+
+  <!-- Optional, only with -p:DeployToRevit=true -->
+  <Target Name="DeployToRevit" AfterTargets="Build" Condition="'$(DeployToRevit)' == 'true' And '$(OS)' == 'Windows_NT'">
+    <ItemGroup>
+      <DeployFile Include="$(OutDir)CadToRvt.dll" />
+      <DeployFile Include="$(OutDir)cadtorvt.png" Condition="Exists('$(OutDir)cadtorvt.png')" />
+    </ItemGroup>
+    <Copy SourceFiles="@(DeployFile)" DestinationFolder="$(AddinsDir)\CadToRvt" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\CadToRvt.addin" DestinationFolder="$(AddinsDir)" />
+    <Message Importance="high" Text="Deployed to $(AddinsDir)" />
+  </Target>
+
+</Project>

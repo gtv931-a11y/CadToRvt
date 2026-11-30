@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>CAD to RVT</Name>
+    <!-- Relative to the folder where this .addin file is placed (Addins\2026) -->
+    <Assembly>CadToRvt\CadToRvt.dll</Assembly>
+    <AddInId>7C3E5B1A-2D84-4F6A-9B0E-3A1D5C8F2E47</AddInId>
+    <FullClassName>CadToRvt.CadToRvtApplication</FullClassName>
+    <VendorId>CADTORVT</VendorId>
+    <VendorDescription>CAD to RVT</VendorDescription>
+  </AddIn>
+</RevitAddIns>

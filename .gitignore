@@ -1,0 +1,41 @@
+## Build & output folders
+[Bb]in/
+[Oo]bj/
+Dist_/
+
+## Visual Studio / .NET
+.vs/
+*.user
+*.userosscache
+*.sln.docstates
+*.suo
+*.cache
+*.docstates
+*.pdb
+*.ilk
+*.tlb
+*.tlog
+*.lastcodebuildstate
+*.log
+
+## NuGet / Packages
+packages/
+*.nupkg
+*.snupkg
+
+## Revit & AutoCAD temp / backup files
+*.0001.rvt
+*.0002.rvt
+*.0003.rvt
+*.0004.rvt
+*.0005.rvt
+*.wl*
+*.bak
+*.dwl
+*.dwl2
+
+## Windows & OS
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
